@@ -83,6 +83,20 @@ Then cut every surviving comment to the shortest wording that keeps the fact.
 - Prefer tests, linters, formatters, type checks, or hooks for mechanically
   enforceable rules. Use prose instructions for judgment that tools cannot
   check.
+- When CI or Auto-fix reports a failure, first check whether the same job also
+  fails on the base branch (e.g. `master`) or on the merge-base. If it does,
+  report it as pre-existing and do not fix it in this PR.
+
+## Writing for a cold reader
+
+PR descriptions, code comments, commit messages, and explanations are read by
+someone who never saw the investigation.
+
+- Name the PR, file, ticket, or number you mean (e.g.
+  `alkimiiapps/alkimii#24893`, `app/models/task.rb`), never "the earlier fix"
+  or "that PR".
+- Do not use shorthand, labels, or nicknames coined during the session. Spell
+  out what they stand for or drop them.
 
 ## Code cleanliness
 
