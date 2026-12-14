@@ -18,7 +18,6 @@ alias vim="nvim"
 alias grep="grep  --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn}"
 alias cls="clear; printf '\033[3J'" # Clear screen and scroll buffer
 alias df="df -h"; # Human-readable sizes
-alias gitprune="git branch --merged | grep -vFf <({ echo \"master\"; echo \"main\"; git worktree list --porcelain | awk '/^branch/ {sub(\"refs/heads/\", \"\", \$2); print \$2}'; } | awk '{print \"  \" \$0; print \"* \" \$0; print \"+ \" \$0}') >/tmp/merged-branches && vi /tmp/merged-branches && xargs git branch -d </tmp/merged-branches"
 alias gitprunef="git branch --merged | grep -vFf <({ echo \"master\"; echo \"main\"; git worktree list --porcelain | awk '/^branch/ {sub(\"refs/heads/\", \"\", \$2); print \$2}'; } | awk '{print \"  \" \$0; print \"* \" \$0; print \"+ \" \$0}') | xargs git branch -d"
 alias lastcommitfiles="git show --pretty="" --name-only HEAD"
 alias jsc="/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
