@@ -60,6 +60,55 @@ gitg() {
   git status --porcelain | awk 'match($1, "A|M"){print $2}' | rg -v "${ignored_files:-_}" | xargs rg $term
 }
 
+gitprune() {
+  local list=/tmp/gitprune-branches
+  local branch reason line
+  local -A reasons excluded
+  local -a parts branches
+
+  while IFS= read -r branch; do
+    [[ -n "$branch" ]] && reasons[$branch]="merged"
+  done < <(git branch --format='%(refname:short)' --merged)
+
+  while IFS=$'\x1f' read -r branch reason; do
+    [[ "$reason" == "gone" ]] || continue
+    if (( $+reasons[$branch] )); then
+      reasons[$branch]="merged, upstream gone"
+    else
+      reasons[$branch]="upstream gone"
+    fi
+  done < <(git for-each-ref --format=$'%(refname:short)\x1f%(upstream:track,nobracket)' refs/heads/)
+
+  excluded[master]=1
+  excluded[main]=1
+  while IFS= read -r branch; do
+    [[ -n "$branch" ]] && excluded[$branch]=1
+  done < <(git worktree list --porcelain | awk '/^branch / { sub("^refs/heads/", "", $2); print $2 }')
+
+  {
+    echo "# Remove lines for branches you want to keep, then save and quit."
+    echo "# merged: already merged into HEAD"
+    echo "# upstream gone: the remote branch no longer exists; it may not be merged"
+    for branch in ${(ok)reasons}; do
+      (( $+excluded[$branch] )) && continue
+      printf '%-60s # %s\n' "$branch" "${reasons[$branch]}"
+    done
+  } > "$list"
+
+  vi "$list"
+
+  while IFS= read -r line; do
+    parts=(${=line})
+    (( ${#parts} )) || continue
+    [[ "${parts[1]}" == \#* ]] && continue
+    branches+=("${parts[1]}")
+  done < "$list"
+
+  if (( ${#branches} )); then
+    git branch -D "${branches[@]}"
+  fi
+}
+
 # Help stuff
 cheat() {
   curl "https://cheat.sh/$1"
@@ -191,6 +240,7 @@ dothelp() {
   echo "  plain-clipboard     Convert clipboard to plain text"
   echo "  preman <cmd>        Open man page as PDF in Preview"
   echo "  copy-pr             Copy current PR URL to clipboard"
+  echo "  gitprune            Review and delete merged/upstream-gone branches"
   echo "  zsh-clean           Remove compiled .zwc files"
   echo ""
   echo "\033[1mFZF Commands:\033[0m (run 'fzfgit' for git-specific)"
