@@ -60,30 +60,124 @@ fco() {
     fi
   }
 
-    # Function to output colored tags
-    get_tags() {
-        git tag | awk '{print "3\t\x1b[31;1mtag\x1b[m\t" $1}'
-    }
+  relative_path() {
+    local target="$1" base="$2" rel=""
+    local -a target_parts base_parts
+    local common=0 i
 
-  # Function to output local branches, annotating those that also exist remotely
+    target_parts=("${(@s:/:)target}")
+    base_parts=("${(@s:/:)base}")
+    while (( common < ${#target_parts} && common < ${#base_parts} )) &&
+          [[ "${target_parts[common+1]}" == "${base_parts[common+1]}" ]]; do
+      (( common++ ))
+    done
+    for (( i = common + 1; i <= ${#base_parts}; i++ )); do
+      rel+="../"
+    done
+    for (( i = common + 1; i <= ${#target_parts}; i++ )); do
+      (( i > common + 1 )) && rel+="/"
+      rel+="${target_parts[i]}"
+    done
+    print -r -- "${rel:-.}"
+  }
+
+  common_dir_prefix() {
+    local -a paths common_parts parts
+    local path count result
+
+    paths=("$@")
+    (( ${#paths} >= 2 )) || return
+    common_parts=("${(@s:/:)paths[1]}")
+    for path in "${paths[@]:1}"; do
+      parts=("${(@s:/:)path}")
+      count=0
+      while (( count < ${#common_parts} && count < ${#parts} )) &&
+            [[ "${common_parts[count+1]}" == "${parts[count+1]}" ]]; do
+        (( count++ ))
+      done
+      (( count > 0 )) || return
+      common_parts=("${(@)common_parts[1,count]}")
+    done
+    for path in "$paths[@]"; do
+      parts=("${(@s:/:)path}")
+      (( ${#parts} > ${#common_parts} )) || return
+    done
+    result="${(j:/:)common_parts}"
+    [[ "$result" == *[^./]* ]] || return
+    print -r -- "$result"
+  }
+
+  # Function to output colored tags
+  get_tags() {
+    local tag date_text dim=$'\x1b[90m' reset=$'\x1b[m'
+
+    git for-each-ref --format=$'%(refname:short)\x1f%(creatordate:relative)' refs/tags/ |
+      while IFS=$'\x1f' read -r tag date_text; do
+        printf '3\t%s%-8s%s\t%-40s\t%s%-12s%s\n' \
+          $'\x1b[31;1m' "tag" "$reset" "$tag" "$dim" "$date_text" "$reset"
+      done
+  }
+
+  # Function to output local branches, labeled worktree, tracked, or local
   get_local_branches() {
-    local branch upstream label
+    local branch upstream track worktree date_text color label detail current_root
+    local worktree_prefix="" wt_path wt_display
+    local -a worktree_displays
+    local dim=$'\x1b[90m' reset=$'\x1b[m'
 
-    while IFS=$'\t' read -r branch upstream; do
+    current_root=$(git rev-parse --show-toplevel 2>/dev/null)
+    if [[ -n "$current_root" ]]; then
+      while IFS= read -r wt_path; do
+        [[ -n "$wt_path" ]] || continue
+        wt_display=$(relative_path "$wt_path" "$current_root")
+        [[ "$wt_display" == "." ]] || worktree_displays+=("$wt_display")
+      done < <(
+        git worktree list --porcelain | awk '
+          /^worktree / { path = substr($0, 10) }
+          /^bare$/ { path = "" }
+          /^$/ { if (path != "") print path; path = "" }
+          END { if (path != "") print path }
+        '
+      )
+      worktree_prefix=$(common_dir_prefix "${worktree_displays[@]}")
+    fi
+
+    while IFS=$'\x1f' read -r branch upstream track worktree date_text; do
       [[ -n "$branch" ]] || continue
-      label=$'\x1b[34;1mlocal\x1b[m'
-      [[ -n "$upstream" ]] && label=$'\x1b[36;1mtracked\x1b[m'
-      printf '1\t%s\t%s\n' "$label" "$branch"
-    done < <(git for-each-ref --format=$'%(refname:short)\t%(upstream:short)' refs/heads/ | sort)
+      detail=""
+      if [[ -n "$worktree" ]]; then
+        color=$'\x1b[32;1m'
+        label="worktree"
+        if [[ -n "$current_root" ]]; then
+          detail=$(relative_path "$worktree" "$current_root")
+          if [[ -n "$worktree_prefix" && "$detail" == "$worktree_prefix/"* ]]; then
+            detail="…/${detail#$worktree_prefix/}"
+          fi
+        else
+          detail=${worktree/#$HOME/~}
+        fi
+        [[ -n "$track" ]] && detail="$detail ($track)"
+      elif [[ -n "$upstream" ]]; then
+        color=$'\x1b[36;1m'
+        label="tracked"
+        detail="$track"
+      else
+        color=$'\x1b[34;1m'
+        label="local"
+      fi
+      printf '1\t%s%-8s%s\t%-40s\t%s%-12s%s\t%s\n' \
+        "$color" "$label" "$reset" "$branch" "$dim" "$date_text" "$reset" "$detail"
+    done < <(git for-each-ref --format=$'%(refname:short)\x1f%(upstream:short)\x1f%(upstream:track,nobracket)\x1f%(worktreepath)\x1f%(committerdate:relative)' refs/heads/ | sort)
   }
 
   # Function to output only remote branches that do not already exist locally
   get_remote_branches() {
-    local branch short_name
+    local branch short_name date_text dim=$'\x1b[90m' reset=$'\x1b[m'
 
-    while IFS=$'\t' read -r branch short_name; do
+    while IFS=$'\t' read -r branch short_name date_text; do
       [[ -n "$branch" ]] || continue
-      printf '2\t\x1b[34;1mremote\x1b[m\t%s\n' "$branch"
+      printf '2\t%s%-8s%s\t%-40s\t%s%-12s%s\n' \
+        $'\x1b[34;1m' "remote" "$reset" "$branch" "$dim" "$date_text" "$reset"
     done < <(
       awk -F '\t' '
           NR == FNR {
@@ -94,10 +188,10 @@ fco() {
           }
           $1 ~ /\/HEAD$/ { next }
           $1 !~ /\// { next }
-          !($2 in local) { print $1 "\t" $2 }
+          !($2 in local) { print $1 "\t" $2 "\t" $3 }
         ' \
         <(git for-each-ref --format='%(refname:short)' refs/heads/ | sort) \
-        <(git for-each-ref --format=$'%(refname:short)\t%(refname:lstrip=3)' refs/remotes/ | sort)
+        <(git for-each-ref --format=$'%(refname:short)\t%(refname:lstrip=3)\t%(committerdate:relative)' refs/remotes/ | sort)
     )
   }
 
@@ -115,7 +209,7 @@ fco() {
 
     # Enhanced preview command with additional context
     local preview_cmd="
-        ref=\$(echo {} | awk -F'\t' '{print \$3}');
+        ref=\$(echo {} | awk -F'\t' '{sub(/ +\$/, \"\", \$3); print \$3}');
         if git show-ref --verify --quiet "refs/heads/\$ref" || git show-ref --verify --quiet "refs/remotes/\$ref" || git show-ref --verify --quiet "refs/tags/\$ref"; then
             git log -n 5 --color=always --pretty=format:'%C(yellow)%h %C(cyan)%ar %C(blue)<%an> %C(auto)%d %C(reset)%s' \$ref;
             echo '\n--------STATS-----------';
@@ -142,13 +236,31 @@ fco() {
             --preview-window=down:40%:wrap \
             --no-hscroll \
             --ansi \
-            --with-nth=2,3 \
+            --delimiter=$'\t' \
+            --with-nth=2,3,4,5 \
             --nth=2,3 \
             --tiebreak=index
     ) || return
 
     # Extract the target branch or tag
-    selected=$(echo "$target" | awk -F"\t" '{print $3}')
+    selected=$(echo "$target" | awk -F"\t" '{sub(/ +$/, "", $3); print $3}')
+
+    local worktree_path
+    if [[ "${target%%$'\t'*}" == "1" ]]; then
+      worktree_path=$(
+        git worktree list --porcelain |
+          awk -v branch="refs/heads/$selected" '
+            /^worktree / { path = substr($0, 10) }
+            /^branch / && substr($0, 8) == branch { print path; exit }
+          '
+      )
+    fi
+
+    if [[ -n "$worktree_path" ]]; then
+      cd "$worktree_path"
+      echo "Switched to worktree '$worktree_path'."
+      return
+    fi
 
     # Attempt to checkout the selected branch or tag
     if checkout_ref "$selected"; then
