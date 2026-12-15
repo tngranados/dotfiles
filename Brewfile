@@ -129,6 +129,8 @@ cask "saffsanity/sill/sill"
 cask "snapzy"
 # Native GUI tool for relational databases
 cask "tableplus"
+# Tailscale VPN
+cask "tailscale-app"
 # Menu bar manager
 cask "thaw"
 # Unpacks archive files
