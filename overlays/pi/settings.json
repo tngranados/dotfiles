@@ -1,13 +1,13 @@
 {
   "lastChangelogVersion": "1.10.0",
-  "defaultModel": "deepseek-flash",
-  "defaultProvider": "deepseek",
+  "defaultModel": "qwen4-35b-a3b",
+  "defaultProvider": "lmstudio",
   "defaultThinkingLevel": "high",
   "hideThinkingBlock": false,
   "packages": [
     "npm:pi-lmstudio",
     "npm:pi-web-search",
-    "npm:pi-tps-status"
+    "npm:@monotykamary/pi-tps"
   ],
   "theme": "dark",
   "quietStartup": true,
