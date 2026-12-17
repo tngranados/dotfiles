@@ -8,16 +8,19 @@ When I write in Spanish about coding work, you can reply in English.
 
 ## Committing
 
-- Commit only when the current request explicitly asks for it, and never after
-  each change or "as you go" unless that request says so.
-- When I do ask for a commit, use a simple, single-line, imperative subject
-  (e.g. "Add scheduled tasks page", "Fix sidebar toggle"). No body, no bullet
-  lists, no co-author/footer trailers, no emoji.
+- When doing work, commit as you go in pieces that make sense rather than one
+  big commit at the end, unless told otherwise.
+- Feel free to amend and rebase while the commits are only local, or pushed only
+  to a draft branch that nobody has reviewed or built on yet (push with
+  `--force-with-lease`). Never rewrite the default branch or merged commits.
+- Use a simple, single-line, imperative subject (e.g. "Add scheduled tasks
+  page", "Fix sidebar toggle"). No body, no bullet lists, no co-author/footer
+  trailers, no emoji.
 - Prefer a feature branch over committing directly to the default branch.
 - Limit the subject to 50 characters when practical, with 72 as the hard limit.
 - Capitalize the first word and do not end the subject with punctuation.
 
-### If you are asked to commit, only commit your own work
+### Only commit your own work
 
 If the task may end in a commit, run `git status` before you start. Note every
 pre-existing modified or untracked path and keep it out of your commits. A
