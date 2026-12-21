@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review queue layouts | No Slop UI</title>
+<style>
+:root {color-scheme:light dark; --paper:#fff; --ink:#19242a; --rule:#ccd5d3; --blocked:#ac2414}
+@media (prefers-color-scheme: dark) {
+  :root {--paper:#171b20; --ink:#edf2f2; --rule:#46525c; --blocked:#ff9e8e}
+}
+* {box-sizing:border-box}
+body {margin:0 auto; max-width:74rem; padding:clamp(.875rem,4vw,3rem); color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif}
+h1 {font-size:clamp(1.45rem,3vw,2rem); line-height:1.2; margin:.6em 0 1.25em}
+main {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); gap:2.5rem}
+h2 {font-size:1rem; margin:0 0 1rem; padding-bottom:.5rem; border-bottom:1px solid var(--rule)}
+h3 {font-size:1.25rem; margin:0 0 .75rem}
+.review-card {display:grid; grid-template-columns:1fr auto; gap:.25rem .75rem; border:1px solid var(--rule); border-radius:8px; padding:.75rem; margin-bottom:.625rem}
+.review-card span:last-child {grid-column:1/-1}
+table {border-collapse:collapse; width:100%; table-layout:fixed; text-align:left}
+th,td {padding:.65rem .25rem; border-bottom:1px solid var(--rule); overflow-wrap:anywhere}
+th:first-child {width:40%}
+.blocked {font-weight:700; color:var(--blocked)}
+@media(max-width:25rem) {main {font-size:.875rem}}
+</style>
+</head>
+<body>
+<h1>Find the blocked review and its owner</h1>
+<main>
+<section>
+<h2>Cards</h2>
+<div class="reviews">
+<h3>Review queue</h3>
+<div class="review-card">
+<b>API provider</b>
+<span>In review</span>
+<span>Owner: Admin</span>
+</div>
+<div class="review-card">
+<b>Model routing</b>
+<span>Ready</span>
+<span>Owner: Platform</span>
+</div>
+<div class="review-card">
+<b>Audit log copy</b>
+<span class="blocked">Blocked</span>
+<span>Owner: Security</span>
+</div>
+</div>
+</section>
+<section>
+<h2>Rows</h2>
+<div>
+<h3>Review queue</h3>
+<table aria-label="Review queue">
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API provider</td>
+<td>In review</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Model routing</td>
+<td>Ready</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td>Audit log copy</td>
+<td class="blocked">Blocked</td>
+<td>Security</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</body>
+</html>

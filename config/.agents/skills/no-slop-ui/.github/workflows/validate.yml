@@ -1,0 +1,24 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate skill repo
+        run: python3 scripts/validate_skill_repo.py
+      - name: Keep the installable skill separate from the website
+        run: |
+          for path in site web deploy; do
+            if [ -e "$path" ]; then
+              echo "Unexpected website directory in the skill package ($path)"
+              exit 1
+            fi
+          done

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="460" viewBox="0 0 1160 460" role="img" aria-labelledby="title description">
+<title id="title">Review queue in cards and rows</title>
+<desc id="description">Both layouts show API provider in review with Admin, Model routing ready with Platform, and Audit log copy blocked with Security.</desc>
+<rect width="1160" height="460" fill="#fff"/>
+<g font-family="system-ui,sans-serif" fill="#19242a" font-size="18">
+<text x="32" y="40" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Cards</text>
+<path d="M32 58h518" stroke="#ccd5d3"/>
+<text x="32" y="102" font-size="26" font-weight="700" text-anchor="start" fill="#19242a">Review queue</text>
+<text x="610" y="40" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Rows</text>
+<path d="M610 58h518" stroke="#ccd5d3"/>
+<text x="610" y="102" font-size="26" font-weight="700" text-anchor="start" fill="#19242a">Review queue</text>
+<text x="610" y="158" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Item</text>
+<text x="836" y="158" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Status</text>
+<text x="996" y="158" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Owner</text>
+<path d="M610 178h518" stroke="#ccd5d3"/>
+<rect x="32" y="128" width="518" height="90" rx="8" fill="none" stroke="#ccd5d3"/>
+<text x="48" y="162" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">API provider</text>
+<text x="532" y="162" font-size="18" font-weight="400" text-anchor="end" fill="#19242a">In review</text>
+<text x="48" y="196" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Owner: Admin</text>
+<text x="610" y="222" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">API provider</text>
+<text x="836" y="222" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">In review</text>
+<text x="996" y="222" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Admin</text>
+<path d="M610 252h518" stroke="#ccd5d3"/>
+<rect x="32" y="232" width="518" height="90" rx="8" fill="none" stroke="#ccd5d3"/>
+<text x="48" y="266" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Model routing</text>
+<text x="532" y="266" font-size="18" font-weight="400" text-anchor="end" fill="#19242a">Ready</text>
+<text x="48" y="300" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Owner: Platform</text>
+<text x="610" y="296" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Model routing</text>
+<text x="836" y="296" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Ready</text>
+<text x="996" y="296" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Platform</text>
+<path d="M610 326h518" stroke="#ccd5d3"/>
+<rect x="32" y="336" width="518" height="90" rx="8" fill="none" stroke="#ccd5d3"/>
+<text x="48" y="370" font-size="18" font-weight="700" text-anchor="start" fill="#19242a">Audit log copy</text>
+<text x="532" y="370" font-size="18" font-weight="700" text-anchor="end" fill="#ac2414">Blocked</text>
+<text x="48" y="404" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Owner: Security</text>
+<text x="610" y="370" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Audit log copy</text>
+<text x="836" y="370" font-size="18" font-weight="700" text-anchor="start" fill="#ac2414">Blocked</text>
+<text x="996" y="370" font-size="18" font-weight="400" text-anchor="start" fill="#19242a">Security</text>
+<path d="M610 400h518" stroke="#ccd5d3"/>
+</g>
+</svg>
