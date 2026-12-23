@@ -103,6 +103,10 @@
 	monthly = !git log --since='1 year ago' --format='%ad' --date=format:'%Y-%m' | sort | uniq -c
 	churn = !git log --format='' --name-only --diff-filter=AM --since='1 year ago' | sort | uniq -c | sort -nr | head -20
 	pushf = push --force-with-lease --force-if-includes
+	fixup = commit --fixup
+	fixamend = "!f() { git commit --fixup=amend:\"$1\"; }; f"
+	squashup = rebase --autosquash --autostash
+	fixpick = !sha=$(git log --oneline -n 30 | fzf | cut -d\" \" -f1) && [ -n \"$sha\" ] && git commit --fixup=\"$sha\"
 [credential]
 	helper = osxkeychain
 [fetch]
