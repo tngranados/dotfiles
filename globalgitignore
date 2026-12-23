@@ -6,4 +6,5 @@ opencode.json
 .agents/skills
 .claude/
 .claude
+.pi/
 **/.claude/settings.local.json
