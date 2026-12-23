@@ -7,9 +7,18 @@
   "packages": [
     "npm:pi-lmstudio",
     "npm:pi-web-search",
-    "npm:@monotykamary/pi-tps"
+    "npm:@monotykamary/pi-tps",
+    "npm:@tintinweb/pi-subagents",
+    "npm:pi-browser-harness"
   ],
   "theme": "dark",
   "quietStartup": true,
-  "deviceId": "5e6b79d3-c1e4-46ca-983f-73e231eebe07"
+  "defaultTools": ["+codemode"],
+  "deviceId": "5e6b79d3-c1e4-46ca-983f-73e231eebe07",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.27.0",
+    "{\"source\":\"npm:@onkernel/browser-loop\",\"scope\":\"user\"}": "0.12.1",
+    "{\"source\":\"npm:pi-agent-browser-native\",\"scope\":\"user\"}": "0.9.23",
+    "{\"source\":\"npm:pi-browser-harness\",\"scope\":\"user\"}": "0.19.2"
+  }
 }
